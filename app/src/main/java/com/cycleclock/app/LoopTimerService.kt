@@ -11,6 +11,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.CountDownTimer
 import android.os.IBinder
@@ -141,24 +142,15 @@ class LoopTimerService : Service() {
         stopAlarmAudioAndVibration()
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedUriStr = prefs.getString(KEY_RINGTONE_URI, null)
-        val alarmUri = if (savedUriStr != null) {
-            android.net.Uri.parse(savedUriStr)
-        } else {
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        }
+        val savedUri = savedUriStr?.let { Uri.parse(it) }
+        val fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
-        mediaPlayer = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            setDataSource(applicationContext, alarmUri)
-            isLooping = true
-            prepare()
-            start()
+        // A saved ringtone can go stale: the app that owned it was uninstalled, the sound file
+        // was deleted, the permission was revoked. Falling back to the system alarm is worse
+        // than the user's choice, but far better than crashing at the moment it should ring.
+        if (savedUri == null || !playAlarmSound(savedUri)) {
+            playAlarmSound(fallbackUri)
         }
 
         val pattern = longArrayOf(0, 500, 250, 500, 350)
@@ -174,6 +166,27 @@ class LoopTimerService : Service() {
                 @Suppress("DEPRECATION")
                 v.vibrate(pattern, 0)
             }
+        }
+    }
+
+    private fun playAlarmSound(uri: Uri): Boolean {
+        val player = MediaPlayer()
+        return try {
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player.setDataSource(applicationContext, uri)
+            player.isLooping = true
+            player.prepare()
+            player.start()
+            mediaPlayer = player
+            true
+        } catch (_: Exception) {
+            player.release()
+            false
         }
     }
 
