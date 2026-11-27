@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.CycleClock" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#EA580C</item>
+        <item name="android:statusBarColor">#0B0E14</item>
+    </style>
+</resources>
