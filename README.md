@@ -1,5 +1,7 @@
 # CycleClock (Android Native Kotlin)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A looping Android interval alarm that rings continuously at 00:00 and lets you **stop the alarm and restart the countdown without unlocking your phone**.
 
 ## How Lock-Screen Restart Works Without Unlocking
@@ -16,3 +18,14 @@ A looping Android interval alarm that rings continuously at 00:00 and lets you *
 1. Open this folder in Android Studio (Jellyfish or newer).
 2. Let Gradle sync complete.
 3. Click **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+You are free to use, copy, modify, merge, publish, distribute, sublicense and sell
+copies of this software, as long as the copyright notice and permission notice are
+included in all copies or substantial portions. The software is provided "as is",
+without warranty of any kind.
+
+Copyright (c) 2026 edgarmilvus.
