@@ -19,6 +19,16 @@ A looping Android interval alarm that rings continuously at 00:00 and lets you *
 2. Let Gradle sync complete.
 3. Click **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 
+## Ebooks
+
+If you want to go past platform plumbing and into on-device AI, Edgar Milvus — the author of this app — wrote **[The Kotlin & AI Masterclass](https://tiny.cc/KotlinAI)**, a three-volume Leanpub bundle for Android engineers:
+
+- **On-Device GenAI with Android Kotlin** — Gemini Nano, AICore, local LLMs via MediaPipe, offline RAG
+- **Edge AI Performance with Android Kotlin** — NPU and GPU delegates, quantization, zero-copy vision pipelines
+- **Android AI Agents** — tool calling, ReAct loops, screen awareness, safety guardrails
+
+$29 for the bundle instead of $47.97 · DRM-free EPUB + source code pack · MIT-licensed code here stays free.
+
 ## License
 
 Released under the [MIT License](LICENSE).
