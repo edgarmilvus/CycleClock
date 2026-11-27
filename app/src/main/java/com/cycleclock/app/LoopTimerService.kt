@@ -40,6 +40,7 @@ class LoopTimerService : Service() {
         const val KEY_IS_RUNNING = "is_running"
         const val KEY_IS_RINGING = "is_ringing"
         const val KEY_TARGET_ELAPSED = "target_elapsed"
+        const val KEY_RINGTONE_URI = "ringtone_uri"
     }
 
     private var mediaPlayer: MediaPlayer? = null
@@ -138,8 +139,14 @@ class LoopTimerService : Service() {
 
     private fun startAlarmAudioAndVibration() {
         stopAlarmAudioAndVibration()
-        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val savedUriStr = prefs.getString(KEY_RINGTONE_URI, null)
+        val alarmUri = if (savedUriStr != null) {
+            android.net.Uri.parse(savedUriStr)
+        } else {
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        }
 
         mediaPlayer = MediaPlayer().apply {
             setAudioAttributes(

@@ -1,105 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B0E14"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:padding="24dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="CycleClock"
-        android:textColor="#F8FAFC"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvCountdown"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:fontFamily="monospace"
-        android:text="15:00"
-        android:textColor="#F8FAFC"
-        android:textSize="64sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Ready"
-        android:textColor="#94A3B8"
-        android:textSize="15sp" />
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <EditText
-            android:id="@+id/etMinutes"
-            android:layout_width="96dp"
-            android:layout_height="52dp"
-            android:backgroundTint="#334155"
-            android:gravity="center"
-            android:hint="Min"
-            android:inputType="number"
-            android:textColor="#F8FAFC"
-            android:textSize="20sp" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="10dp"
-            android:text=":"
-            android:textColor="#94A3B8"
-            android:textSize="24sp" />
-
-        <EditText
-            android:id="@+id/etSeconds"
-            android:layout_width="96dp"
-            android:layout_height="52dp"
-            android:backgroundTint="#334155"
-            android:gravity="center"
-            android:hint="Sec"
-            android:inputType="number"
+            android:layout_marginTop="16dp"
+            android:text="CycleClock"
             android:textColor="#F8FAFC"
-            android:textSize="20sp" />
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCountdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="monospace"
+            android:text="15:00"
+            android:textColor="#F8FAFC"
+            android:textSize="60sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Ready"
+            android:textColor="#94A3B8"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etMinutes"
+                android:layout_width="88dp"
+                android:layout_height="52dp"
+                android:backgroundTint="#334155"
+                android:gravity="center"
+                android:hint="Min"
+                android:inputType="number"
+                android:textColor="#F8FAFC"
+                android:textSize="20sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="10dp"
+                android:text=":"
+                android:textColor="#94A3B8"
+                android:textSize="24sp" />
+
+            <EditText
+                android:id="@+id/etSeconds"
+                android:layout_width="88dp"
+                android:layout_height="52dp"
+                android:backgroundTint="#334155"
+                android:gravity="center"
+                android:hint="Sec"
+                android:inputType="number"
+                android:textColor="#F8FAFC"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnMinus5m"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="#1E293B"
+                android:text="-5m"
+                android:textColor="#F8FAFC" />
+
+            <Button
+                android:id="@+id/btnPreset5m"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="#1E293B"
+                android:text="5m"
+                android:textColor="#F8FAFC" />
+
+            <Button
+                android:id="@+id/btnPreset15m"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="#1E293B"
+                android:text="15m"
+                android:textColor="#F8FAFC" />
+
+            <Button
+                android:id="@+id/btnPlus5m"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:backgroundTint="#1E293B"
+                android:text="+5m"
+                android:textColor="#F8FAFC" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnPickRingtone"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#1E293B"
+            android:text="Ringtone: Default Alarm"
+            android:textColor="#E2E8F0"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnStartLoop"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#EA580C"
+            android:text="Start Looping Timer"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnStopRestart"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#1E293B"
+            android:text="Stop Alarm &amp; Restart Cycle"
+            android:textColor="#F8FAFC" />
+
+        <Button
+            android:id="@+id/btnStopAll"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#0F172A"
+            android:text="Stop &amp; Reset"
+            android:textColor="#94A3B8" />
     </LinearLayout>
-
-    <Button
-        android:id="@+id/btnStartLoop"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="32dp"
-        android:backgroundTint="#EA580C"
-        android:text="Start Looping Timer"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/btnStopRestart"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="#1E293B"
-        android:text="Stop Alarm &amp; Restart Cycle"
-        android:textColor="#F8FAFC" />
-
-    <Button
-        android:id="@+id/btnStopAll"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="#0F172A"
-        android:text="Stop &amp; Reset"
-        android:textColor="#94A3B8" />
-</LinearLayout>
+</ScrollView>

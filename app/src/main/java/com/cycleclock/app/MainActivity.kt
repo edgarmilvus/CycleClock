@@ -1,10 +1,12 @@
 package com.cycleclock.app
 
 import android.Manifest
+import android.app.Activity
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -26,10 +28,31 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var etMinutes: EditText
     private lateinit var etSeconds: EditText
+    private lateinit var btnPickRingtone: Button
 
     private val notifLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { }
+
+    private val ringtoneLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            }
+            if (uri != null) {
+                getSharedPreferences(LoopTimerService.PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(LoopTimerService.KEY_RINGTONE_URI, uri.toString())
+                    .apply()
+                updateRingtoneLabel(uri)
+            }
+        }
+    }
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -46,9 +69,42 @@ class MainActivity : AppCompatActivity() {
         tvStatus = findViewById(R.id.tvStatus)
         etMinutes = findViewById(R.id.etMinutes)
         etSeconds = findViewById(R.id.etSeconds)
+        btnPickRingtone = findViewById(R.id.btnPickRingtone)
 
         etMinutes.setText("1")
         etSeconds.setText("0")
+
+        val prefs = getSharedPreferences(LoopTimerService.PREFS_NAME, Context.MODE_PRIVATE)
+        val savedRingtone = prefs.getString(LoopTimerService.KEY_RINGTONE_URI, null)?.let { Uri.parse(it) }
+        updateRingtoneLabel(savedRingtone)
+
+        btnPickRingtone.setOnClickListener {
+            val currentStr = prefs.getString(LoopTimerService.KEY_RINGTONE_URI, null)
+            val currentUri = currentStr?.let { Uri.parse(it) }
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            val pickerIntent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri)
+            }
+            ringtoneLauncher.launch(pickerIntent)
+        }
+
+        findViewById<Button>(R.id.btnPreset5m).setOnClickListener {
+            etMinutes.setText("5"); etSeconds.setText("0")
+        }
+        findViewById<Button>(R.id.btnPreset15m).setOnClickListener {
+            etMinutes.setText("15"); etSeconds.setText("0")
+        }
+        findViewById<Button>(R.id.btnMinus5m).setOnClickListener {
+            val cur = (etMinutes.text.toString().toIntOrNull() ?: 15) - 5
+            etMinutes.setText(cur.coerceAtLeast(1).toString())
+        }
+        findViewById<Button>(R.id.btnPlus5m).setOnClickListener {
+            val cur = (etMinutes.text.toString().toIntOrNull() ?: 15) + 5
+            etMinutes.setText(cur.coerceAtMost(999).toString())
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -95,6 +151,16 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         handler.removeCallbacks(ticker)
         super.onPause()
+    }
+
+    private fun updateRingtoneLabel(uri: Uri?) {
+        val target = uri ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        val title = try {
+            RingtoneManager.getRingtone(this, target)?.getTitle(this) ?: "Default Alarm"
+        } catch (_: Exception) {
+            "Default Alarm"
+        }
+        btnPickRingtone.text = "Ringtone: $title"
     }
 
     private fun ensureExactAlarmPermission() {
