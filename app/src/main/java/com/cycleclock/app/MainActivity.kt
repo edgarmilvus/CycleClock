@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
@@ -154,13 +155,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateRingtoneLabel(uri: Uri?) {
-        val target = uri ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        val title = try {
-            RingtoneManager.getRingtone(this, target)?.getTitle(this) ?: "Default Alarm"
-        } catch (_: Exception) {
-            "Default Alarm"
+        // Ringtone titles from RingtoneManager are localised by the system ("Predefinita",
+        // "Par défaut"), so the label would change language with the phone. The display name of
+        // the underlying file does not: use it, and keep the default explicit and in English.
+        val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        val title = when {
+            uri == null || uri == defaultUri -> "Default Alarm"
+            else -> ringtoneDisplayName(uri) ?: "Custom sound"
         }
         btnPickRingtone.text = "Ringtone: $title"
+    }
+
+    private fun ringtoneDisplayName(uri: Uri): String? = try {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                val name = if (cursor.moveToFirst()) cursor.getString(0) else null
+                name?.let { stripAudioExtension(it) }
+            }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun stripAudioExtension(raw: String): String {
+        val dot = raw.lastIndexOf('.')
+        if (dot <= 0 || dot == raw.length - 1) return raw
+        val ext = raw.substring(dot + 1).lowercase()
+        val audioExts = setOf(
+            "ogg", "oga", "mp3", "m4a", "wav", "flac", "aac", "opus", "amr", "mid", "midi", "3gp"
+        )
+        return if (ext in audioExts) raw.substring(0, dot) else raw
     }
 
     private fun ensureExactAlarmPermission() {
